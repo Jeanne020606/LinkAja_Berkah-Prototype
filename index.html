@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LinkAja Berkah · Prototipe Interaktif · Tim Follibrium (JBCC 2026)</title>
+<meta name="description" content="Prototipe interaktif konsep LinkAja Berkah (M.O.V.E.) oleh Tim Follibrium untuk JBCC 2026. Bukan aplikasi resmi LinkAja; seluruh data adalah contoh.">
+<meta name="theme-color" content="#E3262B">
+<style>
+:root{
+  --red:#E3262B; --dred:#8E1117; --coral:#E88388; --pink:#F9DADB; --cream:#FFF0D9;
+  --char:#1F1B1A; --gray:#6F6565; --bg:#FCECEC;
+  --s:1; /* phone scale, set by JS */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--char);
+  display:flex;min-height:100vh;overflow:hidden;-webkit-tap-highlight-color:transparent}
+/* ---------- side panel ---------- */
+aside{width:340px;flex:0 0 340px;height:100vh;overflow:auto;padding:28px 24px 24px;background:#fff;border-right:1px solid #f1d9da}
+aside h1{font-size:22px;line-height:1.2;letter-spacing:-.2px}
+aside h1 span{color:var(--red)}
+aside .sub{margin-top:6px;font-size:13px;color:var(--gray);line-height:1.5}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.btn{appearance:none;border:1px solid #f0cfd0;background:#fff;color:var(--char);font:600 13px/1 Inter,system-ui,sans-serif;padding:10px 14px;border-radius:999px;cursor:pointer}
+.btn:hover{background:#fff6f6}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:#c91f24}
+.btn[aria-pressed="true"]{background:var(--char);border-color:var(--char);color:#fff}
+.tip{font-size:12px;color:var(--gray);margin:10px 0 18px;line-height:1.5}
+.grp{margin:16px 0 6px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--red)}
+.list{display:flex;flex-direction:column;gap:2px}
+.list button{appearance:none;border:0;background:transparent;text-align:left;font:500 13.5px/1.2 Inter,system-ui,sans-serif;color:var(--char);padding:8px 10px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.list button:hover{background:#fdf0f0}
+.list button.on{background:var(--pink);color:var(--dred);font-weight:700}
+.list button small{color:#a79b9b;font-weight:500}
+.note{margin-top:22px;padding:12px 14px;border-radius:12px;background:#fdf3f3;font-size:12px;line-height:1.55;color:var(--gray)}
+/* ---------- stage ---------- */
+main{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;height:100vh}
+.wrap{position:relative;width:calc((393px + 24px) * var(--s));height:calc((852px + 24px) * var(--s))}
+.device{position:absolute;left:0;top:0;width:calc(393px + 24px);height:calc(852px + 24px);transform:scale(var(--s));transform-origin:0 0;
+  padding:12px;border-radius:62px;background:linear-gradient(145deg,#4a4444,#1c1818 40%,#2b2525);
+  box-shadow:0 0 0 2px #cfc9c7 inset,0 0 0 4px #1b1717 inset,0 30px 60px rgba(142,17,23,.28),0 8px 18px rgba(31,27,26,.25)}
+.screen{position:relative;width:393px;height:852px;border-radius:50px;overflow:hidden;background:#F6F2F1;user-select:none}
+.screen img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;pointer-events:none}
+.island{position:absolute;z-index:5;top:11px;left:50%;transform:translateX(-50%);width:112px;height:33px;border-radius:20px;background:#0a0808;pointer-events:none}
+.hs{position:absolute;z-index:4;border:0;background:transparent;cursor:pointer;border-radius:14px;padding:0}
+.hs:focus-visible{outline:3px solid var(--char);outline-offset:-3px}
+body.show .hs{background:rgba(227,38,43,.16);outline:2px dashed var(--red);outline-offset:-2px}
+body.show .hs.toast{background:rgba(31,27,26,.12);outline-color:var(--char)}
+.ripple{position:absolute;z-index:6;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(31,27,26,.28);pointer-events:none;animation:rp .45s ease-out forwards}
+@keyframes rp{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+.toastbar{position:absolute;z-index:7;left:50%;bottom:104px;transform:translateX(-50%);max-width:320px;background:var(--char);color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;line-height:1.35;text-align:center;opacity:0;pointer-events:none;transition:opacity .15s}
+.toastbar.on{opacity:.96}
+.cap{position:absolute;left:0;right:0;bottom:-34px;text-align:center;font-size:12px;color:var(--gray)}
+.mbar{display:none;position:fixed;top:8px;right:8px;z-index:20;gap:6px}
+.mbar .btn{padding:8px 11px;font-size:12px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+/* ---------- mobile: full-bleed phone ---------- */
+@media (max-width:820px){
+  aside{display:none}
+  body{background:#F6F2F1}
+  .device{padding:0;border-radius:0;background:none;box-shadow:none;width:393px;height:852px}
+  .wrap{width:calc(393px * var(--s));height:calc(852px * var(--s))}
+  .screen{border-radius:0}
+  .island{display:none}
+  .cap{display:none}
+  .mbar{display:flex}
+}
+</style>
+</head>
+<body>
+<aside>
+  <h1>LinkAja <span>Berkah</span><br>Prototipe interaktif</h1>
+  <p class="sub">Tim Follibrium · BINUS University @Semarang<br>JBCC 2026 (Jakarta Business Case Competition)</p>
+  <div class="btns">
+    <button class="btn primary" id="bStart">Mulai dari Beranda</button>
+    <button class="btn" id="bBack">← Kembali</button>
+    <button class="btn" id="bHint" aria-pressed="false">Tampilkan area klik</button>
+  </div>
+  <p class="tip">Klik tombol dan menu di dalam layar HP seperti di aplikasi sungguhan. Pintasan: <b>Esc</b> atau <b>←</b> untuk kembali, <b>H</b> untuk menampilkan area klik.</p>
+  <div id="list"></div>
+  <div class="note"><b>Catatan.</b> Ini prototipe konsep untuk kompetisi, bukan aplikasi resmi LinkAja. Seluruh nama, saldo, mitra amil, dan status adalah <b>data contoh</b>. Tidak ada transaksi, kamera, atau pembayaran yang diproses.</div>
+</aside>
+<main>
+  <div class="mbar"><button class="btn" id="mBack">← Kembali</button><button class="btn" id="mHint" aria-pressed="false">Area klik</button></div>
+  <div class="wrap" id="wrap">
+    <div class="device">
+      <div class="screen" id="screen">
+        <img id="img" alt="" draggable="false">
+        <div class="island"></div>
+        <div id="hsl"></div>
+        <div class="toastbar" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="cap" id="cap"></div>
+  </div>
+</main>
+
+<script>
+/* ===================== data ===================== */
+// Koordinat hotspot dalam satuan "pt" (layar 393 x 852): [x, y, lebar, tinggi, tujuan, label]
+// tujuan: id layar | 'back' | 'toast:pesan'
+const NAV=[
+  [20,748,70,82,'beranda','Beranda'],[92,748,70,82,'riwayat','Riwayat'],[165,738,70,92,'bayar','Bayar (QRIS)'],
+  [237,748,70,82,'berkah','Berkah'],[308,748,70,82,'akun','Profil / Akun']
+];
+const BACK=[6,48,60,60,'back','Kembali'];
+const SOON='toast:Bagian ini belum tersambung di prototipe';
+const S={
+ beranda:{t:'Beranda',g:'Utama',nav:1,hs:[
+   [260,163,100,82,'akhlak','AKHLAK Poin'],[15,497,365,72,'jadwal','Jadwal sholat'],[305,590,72,100,'cek','Cek Halal'],
+   [15,372,365,100,'toast:Fitur saldo tidak tersedia di prototipe','Isi / kirim / tarik saldo']]},
+ berkah:{t:'Tab Berkah',g:'Moment Hub',nav:1,hs:[
+   [15,112,365,128,'jadwal','Sholat berikutnya'],
+   [20,290,80,100,'qibla','Qibla'],[112,290,80,100,'quran',"Al-Qur'an"],[205,290,80,100,'cek','Cek Halal'],[297,290,80,100,'infaq','Infaq'],
+   [20,415,80,100,'ziswaf','ZISWAF'],[112,415,80,100,'jejak','Jejak Amal'],[205,415,80,100,'lb17','Langkah Berbagi'],[297,415,80,100,'berkahcircles','Berkah Circles'],
+   [15,545,365,100,'lb12','Langkah Berbagi (kartu)'],[15,665,365,60,'promo','Blessed Price']]},
+ jadwal:{t:'Jadwal & pengingat',g:'Moment Hub',nav:1,back:1,hs:[]},
+ qibla:{t:'Qibla',g:'Moment Hub',nav:1,back:1,hs:[]},
+ quran:{t:"Al-Qur'an",g:'Moment Hub',nav:1,back:1,hs:[
+   [15,176,365,104,'baca','Lanjutkan membaca'],[15,340,365,64,'toast:Di prototipe hanya surah Al-Mulk yang tersedia','Al-Fatihah'],
+   [15,404,365,64,'toast:Di prototipe hanya surah Al-Mulk yang tersedia','Al-Baqarah'],[15,468,365,64,'toast:Di prototipe hanya surah Al-Mulk yang tersedia',"Ali 'Imran"],
+   [15,532,365,64,'toast:Di prototipe hanya surah Al-Mulk yang tersedia','Yasin'],[15,596,365,64,'toast:Di prototipe hanya surah Al-Mulk yang tersedia','Ar-Rahman'],
+   [15,660,365,64,'baca','Al-Mulk']]},
+ baca:{t:'Baca Surah',g:'Moment Hub',back:1,hs:[[15,505,365,48,'quran','Kembali ke daftar surah']]},
+ cek:{t:'Cek Halal',g:'Moment Hub',nav:1,back:1,hs:[[15,308,365,48,'hasil','Pindai kemasan'],[15,665,365,60,'hasil','Biskuit Gandum Original']]},
+ hasil:{t:'Hasil Cek Halal',g:'Moment Hub',nav:1,back:1,hs:[[15,620,365,48,'cek','Cek produk lain']]},
+ infaq:{t:'Infaq',g:'Moment Hub',nav:1,back:1,hs:[[15,225,365,110,'bukti','Pilih nominal infaq'],[15,345,365,95,'bukti','Nominal lainnya'],[15,722,365,22,'bukti','Lanjutkan infaq']]},
+ bukti:{t:'Bukti infaq',g:'Moment Hub',nav:1,back:1,hs:[[15,615,365,48,'jejak','Lihat Jejak Amal'],[15,672,365,48,'berkah','Kembali ke Berkah']]},
+ ziswaf:{t:'ZISWAF',g:'Moment Hub',nav:1,back:1,hs:[[15,330,365,85,'infaq','Mitra Amil A'],[15,420,365,85,'infaq','Mitra Amil B'],[15,508,365,85,'infaq','Mitra Amil C']]},
+ jejak:{t:'Jejak Amal · Status donasi',g:'Moment Hub',nav:1,back:1,hs:[[15,655,365,48,'laporan','Lihat laporan lengkap']]},
+ jejak14:{t:'Jejak Amal · Perjalanan bantuan',g:'Moment Hub',nav:1,back:1,hs:[]},
+ laporan:{t:'Laporan Infaq Jumat',g:'Moment Hub',nav:1,back:1,hs:[]},
+ momen:{t:'Momen Berkah',g:'Moment Hub',nav:1,back:1,hs:[[300,368,65,34,'infaq','Ikut · Paket buka puasa'],[300,483,65,34,'infaq','Ikut · Bingkisan Lebaran'],[300,598,65,34,'lb17','Ikut · Pangan untuk keluarga']]},
+ lb17:{t:'Langkah Berbagi · Beranda langkah',g:'Open Circles',back:1,hs:[[15,648,365,48,'lb12','Lanjut berbagi'],[15,412,365,80,'infaq','Langkah untuk pangan']]},
+ lb12:{t:'Langkah Berbagi · Mulai',g:'Open Circles',nav:1,back:1,hs:[[15,400,365,48,'selesai','Mulai Berjalan'],[15,490,365,160,'circles','Anggota circle']]},
+ selesai:{t:'Langkah Berbagi · Selesai',g:'Open Circles',nav:1,back:1,hs:[[15,585,365,48,'jejak14','Lihat Jejak Amal']]},
+ circles:{t:'Circles',g:'Open Circles',nav:1,back:1,hs:[[15,640,365,48,'toast:Fitur ajak teman belum aktif di prototipe','Ajak teman']]},
+ berkahcircles:{t:'Berkah Circles',g:'Open Circles',nav:1,back:1,hs:[[15,728,365,48,'circles','Ikut berbagi']]},
+ akhlak:{t:'AKHLAK Poin',g:'Value Loop',nav:1,back:1,hs:[[15,628,365,48,'promo','Tukar poin']]},
+ promo:{t:'Promo Syariah',g:'Value Loop',back:1,hs:[[15,580,365,48,'momen','Jelajahi Berkah']]},
+ serial:{t:'Serial Langkah Berkah',g:'Emotional Story',nav:1,back:1,hs:[
+   [15,684,365,48,'toast:Pemutar video tidak tersedia di prototipe','Tonton'],[15,155,365,238,'toast:Pemutar video tidak tersedia di prototipe','Putar video'],
+   [15,410,365,82,'toast:Pemutar video tidak tersedia di prototipe','Episode 1'],[15,498,365,88,'toast:Pemutar video tidak tersedia di prototipe','Episode 2'],[15,588,365,88,'toast:Pemutar video tidak tersedia di prototipe','Episode 3']]},
+ riwayat:{t:'Riwayat',g:'Akun & lainnya',nav:1,hs:[[15,288,365,70,'jejak','Infaq Jumat'],[15,615,365,75,'jejak','Jejak kebaikanmu'],[15,385,365,70,'toast:Transaksi contoh tidak punya detail','Pulsa/Data']]},
+ bayar:{t:'Bayar dengan QR',g:'Akun & lainnya',back:1,hs:[[15,695,365,48,'berkah','Buka Berkah']]},
+ akun:{t:'Akun',g:'Akun & lainnya',nav:1,hs:[[15,362,365,66,'jadwal','Pengingat sholat'],[15,442,365,66,'jejak','Jejak Amal'],[15,522,365,66,'berkahcircles','Berkah Circles']]}
+};
+const GROUPS=['Utama','Moment Hub','Open Circles','Value Loop','Emotional Story','Akun & lainnya'];
+const START='beranda';
+
+/* ===================== engine ===================== */
+const $=s=>document.querySelector(s);
+const img=$('#img'),hsl=$('#hsl'),screenEl=$('#screen'),toastEl=$('#toast');
+let cur=null,depth=0,toastT=null;
+
+function hotspotsFor(id){
+  const d=S[id],a=[];
+  d.hs.forEach(h=>a.push(h));
+  if(d.back)a.push(BACK);
+  if(d.nav)NAV.forEach(n=>a.push(n));
+  return a;
+}
+function render(id){
+  if(!S[id])id=START;
+  cur=id;
+  img.src='assets/'+id+'.webp';
+  img.alt='Layar '+S[id].t+' (prototipe LinkAja Berkah)';
+  hsl.innerHTML='';
+  hotspotsFor(id).forEach(([x,y,w,h,to,label])=>{
+    const b=document.createElement('button');
+    b.className='hs'+(to.startsWith('toast:')?' toast':'');
+    b.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+    b.setAttribute('aria-label',label+(to.startsWith('toast:')?' (belum tersambung)':''));
+    b.addEventListener('click',e=>{tap(e);act(to)});
+    hsl.appendChild(b);
+  });
+  $('#cap').textContent=S[id].t;
+  document.title=S[id].t+' · LinkAja Berkah (prototipe Follibrium)';
+  document.querySelectorAll('#list button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  hideToast();
+}
+function act(to){
+  if(to==='back')return back();
+  if(to.startsWith('toast:'))return toast(to.slice(6));
+  go(to);
+}
+function go(id){
+  if(id===cur)return;
+  depth++; location.hash=id;           // histori browser ikut bekerja
+}
+function back(){
+  if(depth>0){depth--;history.back()}
+  else if(cur!=='berkah')location.hash='berkah';
+}
+function toast(m){
+  toastEl.textContent=m;toastEl.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(hideToast,1800);
+}
+function hideToast(){toastEl.classList.remove('on')}
+function tap(e){
+  const r=screenEl.getBoundingClientRect(),k=r.width/393;
+  const d=document.createElement('div');d.className='ripple';
+  d.style.left=((e.clientX-r.left)/k)+'px';d.style.top=((e.clientY-r.top)/k)+'px';
+  screenEl.appendChild(d);setTimeout(()=>d.remove(),480);
+}
+window.addEventListener('hashchange',()=>render(location.hash.slice(1)));
+
+/* ===================== layout ===================== */
+function fit(){
+  const mobile=innerWidth<=820;
+  let s;
+  if(mobile) s=Math.min(innerWidth/393,innerHeight/852);
+  else{
+    const w=innerWidth-340-40,h=innerHeight-90;
+    s=Math.min(w/(393+24),h/(852+24),1.25);
+  }
+  document.documentElement.style.setProperty('--s',Math.max(.3,s).toFixed(4));
+}
+addEventListener('resize',fit);fit();
+
+/* ===================== sidebar ===================== */
+const list=$('#list');
+GROUPS.forEach(g=>{
+  const items=Object.entries(S).filter(([,d])=>d.g===g);
+  if(!items.length)return;
+  const h=document.createElement('div');h.className='grp';h.textContent=g;list.appendChild(h);
+  const c=document.createElement('div');c.className='list';
+  items.forEach(([id,d])=>{
+    const b=document.createElement('button');b.dataset.id=id;
+    b.innerHTML='<span>'+d.t+'</span>';
+    b.onclick=()=>{depth=0;location.hash=id};
+    c.appendChild(b);
+  });
+  list.appendChild(c);
+});
+
+/* ===================== controls ===================== */
+function setHint(on){
+  document.body.classList.toggle('show',on);
+  ['#bHint','#mHint'].forEach(s=>$(s).setAttribute('aria-pressed',on));
+}
+$('#bHint').onclick=$('#mHint').onclick=()=>setHint(!document.body.classList.contains('show'));
+$('#bBack').onclick=$('#mBack').onclick=back;
+$('#bStart').onclick=()=>{depth=0;location.hash=START};
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'||e.key==='ArrowLeft'||e.key==='Backspace'){e.preventDefault();back()}
+  else if(e.key==='h'||e.key==='H')setHint(!document.body.classList.contains('show'));
+});
+
+/* ===================== start + preload ===================== */
+render(location.hash.slice(1)||START);
+if(!location.hash)history.replaceState(null,'','#'+START);
+window.addEventListener('load',()=>{Object.keys(S).forEach(id=>{const i=new Image();i.src='assets/'+id+'.webp'})});
+</script>
+</body>
+</html>
